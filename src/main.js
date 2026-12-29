@@ -1,0 +1,24 @@
+import { MyceliumSextantGame } from "./game.js";
+
+const canvas = document.getElementById("gameCanvas");
+
+const ui = {
+  hud: document.getElementById("hud"),
+  hudScore: document.getElementById("hudScore"),
+  hudLinks: document.getElementById("hudLinks"),
+  hudHealth: document.getElementById("hudHealth"),
+  hudLevel: document.getElementById("hudLevel"),
+  menuOverlay: document.getElementById("menuOverlay"),
+  pauseOverlay: document.getElementById("pauseOverlay"),
+  endOverlay: document.getElementById("endOverlay"),
+  endEyebrow: document.getElementById("endEyebrow"),
+  endTitle: document.getElementById("endTitle"),
+  endSummary: document.getElementById("endSummary"),
+  startBtn: document.getElementById("startBtn"),
+  resumeBtn: document.getElementById("resumeBtn"),
+  restartFromPauseBtn: document.getElementById("restartFromPauseBtn"),
+  retryBtn: document.getElementById("retryBtn"),
+};
+
+const game = new MyceliumSextantGame(canvas, ui);
+game.start();

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mycelium Sextant</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="stage">
+    <canvas id="gameCanvas" aria-label="Mycelium Sextant game canvas"></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <div class="hud-group">
+        <span class="hud-label">SPORES</span>
+        <span class="hud-value" id="hudScore">0</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">LINKS</span>
+        <span class="hud-value" id="hudLinks">0 / 6</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">VITALITY</span>
+        <span class="hud-value" id="hudHealth">3</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">SECTOR</span>
+        <span class="hud-value" id="hudLevel">1</span>
+      </div>
+    </div>
+
+    <div class="overlay" id="menuOverlay">
+      <div class="panel">
+        <p class="eyebrow">BIOLUMINESCENT NAVIGATION</p>
+        <h1>Mycelium Sextant</h1>
+        <p class="subtitle">
+          Steer your spore craft with <strong>WASD / Arrows</strong>, aim the sextant with your
+          <strong>mouse</strong>, and press <strong>Space / Click</strong> to fire a mycelium tether
+          between glowing nutrient nodes while dodging blight drifts.
+        </p>
+        <div class="actions">
+          <button id="startBtn" type="button">Begin Expedition</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="pauseOverlay" hidden>
+      <div class="panel">
+        <p class="eyebrow">PAUSED</p>
+        <h2>Signal Held</h2>
+        <p class="subtitle">Press <strong>P</strong> or <strong>Esc</strong> to resume.</p>
+        <div class="actions">
+          <button id="resumeBtn" type="button">Resume</button>
+          <button id="restartFromPauseBtn" class="secondary" type="button">Restart</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="endOverlay" hidden>
+      <div class="panel">
+        <p class="eyebrow" id="endEyebrow">SIGNAL LOST</p>
+        <h2 id="endTitle">Blight Overtook the Root</h2>
+        <p class="subtitle" id="endSummary">Spores gathered: 0</p>
+        <div class="actions">
+          <button id="retryBtn" type="button">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+import {
+  bounceCircleOffBounds,
+  circlesOverlap,
+  clampCircleToBounds,
+  distance,
+} from "./collision.js";
+import { COLORS, GAMEPLAY, VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from "./config.js";
+import {
+  createAmbientSpores,
+  createBurstParticles,
+  createHazards,
+  createNodes,
+  createPlayer,
+} from "./entities.js";
+import { InputManager } from "./input.js";
+import { GameLoop } from "./loop.js";
+import { Renderer } from "./renderer.js";
+import { GAME_STATES, StateManager } from "./state.js";
+import { ViewportScaler } from "./viewport.js";
+
+export class MyceliumSextantGame {
+  constructor(canvas, ui) {
+    this.canvas = canvas;
+    this.ui = ui;
+
+    this.state = new StateManager(GAME_STATES.MENU);
+    this.viewport = new ViewportScaler(canvas);
+    this.input = new InputManager(canvas, this.viewport);
+    this.renderer = new Renderer(this.viewport);
+    this.loop = new GameLoop({
+      update: (dt) => this.update(dt),
+      render: () => this.render(),
+    });
+
+    this.world = {
+      time: 0,
+      level: 1,
+      score: 0,
+      player: createPlayer(),
+      nodes: [],
+      links: [],
+      hazards: [],
+      particles: [],
+      spores: createAmbientSpores(44),
+      activeNode: null,
+      targetNode: null,
+    };
+
+    this.setupSector(1);
+    this.bindUI();
+    this.state.subscribe((next) => this.syncUI(next));
+    this.syncUI(this.state.current);
+  }
+
+  bindUI() {
+    this.ui.startBtn.addEventListener("click", () => this.startNewRun());
+    this.ui.resumeBtn.addEventListener("click", () => this.resume());
+    this.ui.restartFromPauseBtn.addEventListener("click", () => this.startNewRun());
+    this.ui.retryBtn.addEventListener("click", () => this.startNewRun());
+  }
+
+  start() {
+    this.viewport.attach();
+    this.input.attach();
+    this.loop.start();
+  }
+
+  destroy() {
+    this.loop.stop();
+    this.input.detach();
+    this.viewport.detach();
+  }
+
+  startNewRun() {
+    this.world.score = 0;
+    this.world.level = 1;
+    this.world.player = createPlayer();
+    this.world.particles = [];
+    this.setupSector(1);
+    this.state.transition(GAME_STATES.PLAYING);
+    this.updateHUD();
+  }
+
+  setupSector(level) {
+    const nodeCount = GAMEPLAY.baseNodesPerLevel + Math.min(level - 1, 5);
+    const hazardCount = GAMEPLAY.baseHazardsPerLevel + Math.min(level - 1, 6);
+
+    this.world.level = level;
+    this.world.nodes = createNodes(nodeCount);
+    this.world.links = [];
+    this.world.hazards = createHazards(hazardCount, level);
+    this.world.activeNode = null;
+    this.world.targetNode = null;
+
+    this.world.player.x = VIRTUAL_WIDTH * 0.5;
+    this.world.player.y = VIRTUAL_HEIGHT * 0.5;
+    this.world.player.vx = 0;
+    this.world.player.vy = 0;
+    this.world.player.invulnerable = 1.0;
+  }
+
+  togglePause() {
+    if (this.state.is(GAME_STATES.PLAYING)) {
+      this.state.transition(GAME_STATES.PAUSED);
+    } else if (this.state.is(GAME_STATES.PAUSED)) {
+      this.state.transition(GAME_STATES.PLAYING);
+    }
+  }
+
+  resume() {
+    if (this.state.is(GAME_STATES.PAUSED)) {
+      this.state.transition(GAME_STATES.PLAYING);
+    }
+  }
+
+  update(dt) {
+    this.world.time += dt;
+    this.updateAmbientSpores(dt);
+    this.updateParticles(dt);
+
+    if (this.input.consumeKeyPress("KeyP") || this.input.consumeKeyPress("Escape")) {
+      this.togglePause();
+    }
+
+    if (this.state.is(GAME_STATES.PLAYING)) {
+      this.updatePlaying(dt);
+    } else if (this.state.is(GAME_STATES.MENU)) {
+      // Gentle living background on menu screen
+      this.updateHazards(dt);
+      this.world.player.angle = this.world.time * 0.35;
+    }
+
+    this.input.endFrame();
+  }
+
+  updatePlaying(dt) {
+    const player = this.world.player;
+    const move = this.input.getMovementVector();
+
+    player.vx += move.x * GAMEPLAY.playerSpeed * 6.5 * dt;
+    player.vy += move.y * GAMEPLAY.playerSpeed * 6.5 * dt;
+
+    const drag = Math.exp(-GAMEPLAY.playerDrag * dt);
+    player.vx *= drag;
+    player.vy *= drag;
+
+    player.x += player.vx * dt;
+    player.y += player.vy * dt;
+    clampCircleToBounds(player, VIRTUAL_WIDTH, VIRTUAL_HEIGHT, 10);
+
+    if (this.input.pointer.active) {
+      player.angle = Math.atan2(this.input.pointer.y - player.y, this.input.pointer.x - player.x);
+    } else if (Math.hypot(move.x, move.y) > 0.01) {
+      player.angle = Math.atan2(move.y, move.x);
+    }
+
+    if (player.invulnerable > 0) player.invulnerable = Math.max(0, player.invulnerable - dt);
+    if (player.tetherCooldown > 0) player.tetherCooldown = Math.max(0, player.tetherCooldown - dt);
+
+    this.updateTargetNode();
+    if (this.input.consumeAction() && player.tetherCooldown <= 0) {
+      this.tryLinkTargetNode();
+    }
+
+    this.updateHazards(dt);
+    this.checkHazardCollisions();
+    this.updateHUD();
+  }
+
+  updateTargetNode() {
+    const player = this.world.player;
+    let best = null;
+    let bestDist = GAMEPLAY.tetherRange;
+
+    for (const node of this.world.nodes) {
+      if (node.linked) continue;
+      const d = distance(player.x, player.y, node.x, node.y);
+      if (d <= bestDist) {
+        bestDist = d;
+        best = node;
+      }
+    }
+
+    this.world.targetNode = best;
+  }
+
+  tryLinkTargetNode() {
+    const target = this.world.targetNode;
+    if (!target || target.linked) return;
+
+    const prev = this.world.activeNode;
+    target.linked = true;
+    this.world.player.tetherCooldown = GAMEPLAY.tetherCooldown;
+
+    if (prev && prev.id !== target.id) {
+      this.world.links.push({
+        ax: prev.x,
+        ay: prev.y,
+        bx: target.x,
+        by: target.y,
+        phase: Math.random() * Math.PI * 2,
+      });
+    } else {
+      this.world.links.push({
+        ax: this.world.player.x,
+        ay: this.world.player.y,
+        bx: target.x,
+        by: target.y,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    this.world.activeNode = target;
+    this.world.score += GAMEPLAY.scorePerLink;
+    this.world.particles.push(...createBurstParticles(target.x, target.y, COLORS.hypha, 16));
+
+    const allLinked = this.world.nodes.every((n) => n.linked);
+    if (allLinked) {
+      this.world.score += GAMEPLAY.scorePerSector;
+      this.setupSector(this.world.level + 1);
+    }
+  }
+
+  updateHazards(dt) {
+    for (const hazard of this.world.hazards) {
+      hazard.x += hazard.vx * dt;
+      hazard.y += hazard.vy * dt;
+      bounceCircleOffBounds(hazard, VIRTUAL_WIDTH, VIRTUAL_HEIGHT, 6);
+    }
+  }
+
+  checkHazardCollisions() {
+    const player = this.world.player;
+    if (player.invulnerable > 0) return;
+
+    for (const hazard of this.world.hazards) {
+      if (circlesOverlap(player, hazard)) {
+        player.health -= 1;
+        player.invulnerable = GAMEPLAY.invulnerableTime;
+        this.world.particles.push(...createBurstParticles(player.x, player.y, COLORS.hazard, 18));
+
+        // Knockback away from the hazard
+        const dx = player.x - hazard.x;
+        const dy = player.y - hazard.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        player.vx += (dx / dist) * 280;
+        player.vy += (dy / dist) * 280;
+
+        if (player.health <= 0) {
+          this.state.transition(GAME_STATES.GAME_OVER);
+        }
+        break;
+      }
+    }
+  }
+
+  updateAmbientSpores(dt) {
+    for (const spore of this.world.spores) {
+      spore.x += spore.vx * dt;
+      spore.y += spore.vy * dt;
+      if (spore.x < 0) spore.x += VIRTUAL_WIDTH;
+      if (spore.x > VIRTUAL_WIDTH) spore.x -= VIRTUAL_WIDTH;
+      if (spore.y < 0) spore.y += VIRTUAL_HEIGHT;
+      if (spore.y > VIRTUAL_HEIGHT) spore.y -= VIRTUAL_HEIGHT;
+    }
+  }
+
+  updateParticles(dt) {
+    for (let i = this.world.particles.length - 1; i >= 0; i -= 1) {
+      const p = this.world.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= Math.exp(-3.5 * dt);
+      p.vy *= Math.exp(-3.5 * dt);
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.world.particles.splice(i, 1);
+      }
+    }
+  }
+
+  updateHUD() {
+    const linkedCount = this.world.nodes.filter((n) => n.linked).length;
+    this.ui.hudScore.textContent = String(this.world.score);
+    this.ui.hudLinks.textContent = `${linkedCount} / ${this.world.nodes.length}`;
+    this.ui.hudHealth.textContent = String(this.world.player.health);
+    this.ui.hudLevel.textContent = String(this.world.level);
+  }
+
+  syncUI(state) {
+    this.ui.menuOverlay.hidden = state !== GAME_STATES.MENU;
+    this.ui.pauseOverlay.hidden = state !== GAME_STATES.PAUSED;
+    this.ui.endOverlay.hidden = state !== GAME_STATES.GAME_OVER && state !== GAME_STATES.VICTORY;
+    this.ui.hud.hidden = state !== GAME_STATES.PLAYING && state !== GAME_STATES.PAUSED;
+
+    if (state === GAME_STATES.GAME_OVER) {
+      this.ui.endEyebrow.textContent = "SIGNAL LOST";
+      this.ui.endTitle.textContent = "Blight Overtook the Root";
+      this.ui.endSummary.textContent = `Spores gathered: ${this.world.score} · Sector reached: ${this.world.level}`;
+    }
+  }
+
+  render() {
+    this.renderer.render(this.world);
+  }
+}
