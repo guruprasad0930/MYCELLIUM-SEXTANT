@@ -14,6 +14,7 @@ import {
   createPlayer,
 } from "./entities.js";
 import { updateExplorerAnimation } from "./explorer.js";
+import { applyLaneGameplay, createSeaLanes, updateSeaLanes } from "./lanes.js";
 import {
   createSextantMechanism,
   findMirrorNearPoint,
@@ -57,6 +58,7 @@ export class MyceliumSextantGame {
       particles: [],
       spores: createAmbientSpores(60),
       sextant: createSextantMechanism(),
+      lanes: createSeaLanes(),
       activeNode: null,
       targetNode: null,
     };
@@ -177,7 +179,8 @@ export class MyceliumSextantGame {
     const player = this.world.player;
     const move = this.input.getMovementVector();
     const running = this.input.isRunning();
-    const speedMultiplier = running ? 1.5 : 1;
+    const laneBoost = player.inSafeLane ? 1.22 : 1;
+    const speedMultiplier = (running ? 1.5 : 1) * laneBoost;
 
     player.vx += move.x * GAMEPLAY.playerSpeed * speedMultiplier * 6.5 * dt;
     player.vy += move.y * GAMEPLAY.playerSpeed * speedMultiplier * 6.5 * dt;
@@ -192,6 +195,16 @@ export class MyceliumSextantGame {
     for (const b of this.world.sextant.bumpers) {
       resolveCircleSegmentCollision(player, b.x1, b.y1, b.x2, b.y2, 0.35);
     }
+
+    updateSeaLanes(this.world.lanes, dt, this.world.time);
+    applyLaneGameplay(this.world.lanes, player, () => {
+      player.health -= 1;
+      player.invulnerable = GAMEPLAY.invulnerableTime;
+      this.world.particles.push(...createBurstParticles(player.x, player.y, COLORS.hazard, 16));
+      if (player.health <= 0) {
+        this.state.transition(GAME_STATES.GAME_OVER);
+      }
+    });
 
     if (this.input.pointer.active) {
       player.angle = Math.atan2(this.input.pointer.y - player.y, this.input.pointer.x - player.x);
