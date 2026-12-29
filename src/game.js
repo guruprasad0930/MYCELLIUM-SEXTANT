@@ -49,6 +49,7 @@ export class MyceliumSextantGame {
     this.world = {
       time: 0,
       runTime: 0,
+      sectorTimeLeft: 60,
       level: 1,
       score: 0,
       isMenu: true,
@@ -143,6 +144,7 @@ export class MyceliumSextantGame {
     const hazardCount = level === 1 ? 2 : GAMEPLAY.baseHazardsPerLevel + Math.min(level - 1, 6);
 
     this.world.level = level;
+    this.world.sectorTimeLeft = Math.max(35, 65 - (level - 1) * 5);
     this.world.nodes = createNodes(nodeCount);
     this.world.links = [];
     this.world.hazards = createHazards(hazardCount, level);
@@ -207,6 +209,11 @@ export class MyceliumSextantGame {
 
   updatePlaying(dt) {
     this.world.runTime += dt;
+    this.world.sectorTimeLeft = Math.max(0, this.world.sectorTimeLeft - dt);
+    if (this.world.sectorTimeLeft <= 0) {
+      this.state.transition(GAME_STATES.GAME_OVER);
+      return;
+    }
     const player = this.world.player;
     const move = this.input.getMovementVector();
     const running = this.input.isRunning();
@@ -427,12 +434,14 @@ export class MyceliumSextantGame {
   updateHUD() {
     const total = Math.max(1, this.world.nodes.length);
     const linkedCount = this.world.nodes.filter((n) => n.linked).length;
-    const mins = Math.floor(this.world.runTime / 60);
-    const secs = Math.floor(this.world.runTime % 60);
+    const timeRemaining = Math.ceil(this.world.sectorTimeLeft);
+    const mins = Math.floor(timeRemaining / 60);
+    const secs = Math.floor(timeRemaining % 60);
     const formattedTime = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
     const isAligned = Boolean(this.world.sextant.lastHitTarget && !this.world.sextant.lastHitTarget.linked);
 
     this.ui.hudTimer.textContent = formattedTime;
+    this.ui.hudTimer.style.color = timeRemaining <= 12 ? "#ff6b8a" : "";
     this.ui.hudScore.textContent = String(this.world.score);
     this.ui.hudLinks.textContent = `${linkedCount} / ${this.world.nodes.length}`;
     this.ui.hudProgressBar.style.width = `${Math.round((linkedCount / total) * 100)}%`;
