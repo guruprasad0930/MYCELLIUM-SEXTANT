@@ -13,6 +13,7 @@ import {
   createPlayer,
 } from "./entities.js";
 import { updateExplorerAnimation } from "./explorer.js";
+import { createSextantMechanism, traceSextantBeam } from "./sextant.js";
 import { InputManager } from "./input.js";
 import { GameLoop } from "./loop.js";
 import { Renderer } from "./renderer.js";
@@ -49,6 +50,7 @@ export class MyceliumSextantGame {
       hazards: [],
       particles: [],
       spores: createAmbientSpores(60),
+      sextant: createSextantMechanism(),
       activeNode: null,
       targetNode: null,
     };
@@ -201,6 +203,21 @@ export class MyceliumSextantGame {
     if (player.tetherCooldown > 0) player.tetherCooldown = Math.max(0, player.tetherCooldown - dt);
 
     this.updateTargetNode();
+    // Interactive central sextant alignment (aim with mouse or Q/E)
+    if (this.input.pointer.active) {
+      const dx = this.input.pointer.x - this.world.sextant.x;
+      const dy = this.input.pointer.y - this.world.sextant.y;
+      if (Math.hypot(dx, dy) > 10) {
+        this.world.sextant.armAngle = Math.atan2(dy, dx);
+      }
+    }
+    if (this.input.keys.has("KeyQ")) this.world.sextant.armAngle -= 1.8 * dt;
+    if (this.input.keys.has("KeyE")) this.world.sextant.armAngle += 1.8 * dt;
+    const beamTarget = traceSextantBeam(this.world.sextant, this.world.nodes);
+    if (beamTarget && !beamTarget.linked) {
+      this.world.targetNode = beamTarget;
+    }
+
     if (this.input.consumeAction() && player.tetherCooldown <= 0) {
       player.interactTimer = 0.38;
       this.tryLinkTargetNode();

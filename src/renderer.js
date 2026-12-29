@@ -1,6 +1,7 @@
 import { COLORS, GAMEPLAY, VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from "./config.js";
 import { drawSubterraneanEnvironment } from "./environment.js";
 import { drawExplorer } from "./explorer.js";
+import { drawSextantMechanism } from "./sextant.js";
 
 export class Renderer {
   constructor(viewport) {
@@ -43,6 +44,7 @@ export class Renderer {
     });
     this.drawBackground(world.time);
     this.drawAmbientSpores(world.spores, world.time);
+    drawSextantMechanism(ctx, world.sextant, world.time);
     this.drawLinks(world.links, world.time);
     this.drawSextantOverlay(world.player, world.targetNode, world.time);
     this.drawNodes(world.nodes, world.targetNode, world.time);
