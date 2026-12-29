@@ -13,7 +13,12 @@ import {
   createPlayer,
 } from "./entities.js";
 import { updateExplorerAnimation } from "./explorer.js";
-import { createSextantMechanism, traceSextantBeam } from "./sextant.js";
+import {
+  createSextantMechanism,
+  findMirrorNearPoint,
+  rotateSelectedMirror,
+  traceSextantBeam,
+} from "./sextant.js";
 import { InputManager } from "./input.js";
 import { GameLoop } from "./loop.js";
 import { Renderer } from "./renderer.js";
@@ -213,6 +218,23 @@ export class MyceliumSextantGame {
     }
     if (this.input.keys.has("KeyQ")) this.world.sextant.armAngle -= 1.8 * dt;
     if (this.input.keys.has("KeyE")) this.world.sextant.armAngle += 1.8 * dt;
+    if (this.input.keys.has("KeyZ") || this.input.keys.has("BracketLeft")) {
+      rotateSelectedMirror(this.world.sextant, -1.6 * dt);
+    }
+    if (this.input.keys.has("KeyX") || this.input.keys.has("BracketRight")) {
+      rotateSelectedMirror(this.world.sextant, 1.6 * dt);
+    }
+    if (this.input.pointer.active) {
+      const hoveredMirror = findMirrorNearPoint(
+        this.world.sextant,
+        this.input.pointer.x,
+        this.input.pointer.y,
+        58
+      );
+      if (hoveredMirror) {
+        this.world.sextant.selectedMirrorId = hoveredMirror.id;
+      }
+    }
     const beamTarget = traceSextantBeam(this.world.sextant, this.world.nodes);
     if (beamTarget && !beamTarget.linked) {
       this.world.targetNode = beamTarget;

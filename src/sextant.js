@@ -10,6 +10,7 @@ export function createSextantMechanism() {
     radius: 112,
     armAngle: -0.45,
     alignedCount: 0,
+    selectedMirrorId: "m1",
     mirrors: [
       {
         id: "m1",
@@ -35,6 +36,7 @@ export function createSextantMechanism() {
       { x1: CX + 290, y1: CY - 190, x2: CX + 380, y2: CY - 235 },
     ],
     beamPoints: [],
+    bounces: [],
     lastHitTarget: null,
   };
 }
@@ -89,6 +91,26 @@ function intersectRayCircle(ox, oy, dx, dy, cx, cy, r) {
   return null;
 }
 
+export function findMirrorNearPoint(mechanism, px, py, radius = 64) {
+  let closest = null;
+  let best = radius;
+  for (const m of mechanism.mirrors) {
+    const d = Math.hypot(px - m.x, py - m.y);
+    if (d <= best) {
+      best = d;
+      closest = m;
+    }
+  }
+  return closest;
+}
+
+export function rotateSelectedMirror(mechanism, deltaAngle) {
+  const mirror = mechanism.mirrors.find((m) => m.id === mechanism.selectedMirrorId);
+  if (mirror) {
+    mirror.angle += deltaAngle;
+  }
+}
+
 export function traceSextantBeam(mechanism, nodes) {
   for (const m of mechanism.mirrors) m.hit = false;
 
@@ -98,8 +120,9 @@ export function traceSextantBeam(mechanism, nodes) {
   let dy = Math.sin(mechanism.armAngle);
 
   const points = [{ x: ox, y: oy }];
+  const bounces = [];
   let hitTarget = null;
-  let maxBounces = 4;
+  let maxBounces = 5;
 
   for (let bounce = 0; bounce < maxBounces; bounce += 1) {
     let best = null;
@@ -153,7 +176,9 @@ export function traceSextantBeam(mechanism, nodes) {
       bestRef.hit = true;
     }
 
-    // Reflect ray off mirror or bumper normal
+    bounces.push({ x: best.x, y: best.y, nx: best.nx, ny: best.ny });
+
+    // Reflect ray off mirror or bumper normal (r = d - 2(d·n)n)
     const dot = dx * best.nx + dy * best.ny;
     dx = dx - 2 * dot * best.nx;
     dy = dy - 2 * dot * best.ny;
@@ -162,6 +187,7 @@ export function traceSextantBeam(mechanism, nodes) {
   }
 
   mechanism.beamPoints = points;
+  mechanism.bounces = bounces;
   mechanism.lastHitTarget = hitTarget;
   return hitTarget;
 }
@@ -235,7 +261,23 @@ export function drawSextantMechanism(ctx, mechanism, time) {
   // Horizon mirrors
   for (const m of mirrors) {
     const seg = getSegmentEndpoints(m);
-    const glow = m.hit ? "rgba(94, 242, 182, 0.65)" : "rgba(246, 196, 83, 0.35)";
+    const isSelected = m.id === mechanism.selectedMirrorId;
+    const glow = m.hit
+      ? "rgba(94, 242, 182, 0.72)"
+      : isSelected
+        ? "rgba(246, 196, 83, 0.58)"
+        : "rgba(246, 196, 83, 0.3)";
+
+    if (isSelected) {
+      ctx.strokeStyle = "rgba(246, 196, 83, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.length * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
     ctx.strokeStyle = glow;
     ctx.lineWidth = m.hit ? 14 : 9;
     ctx.lineCap = "round";
@@ -250,6 +292,23 @@ export function drawSextantMechanism(ctx, mechanism, time) {
     ctx.moveTo(seg.x1, seg.y1);
     ctx.lineTo(seg.x2, seg.y2);
     ctx.stroke();
+  }
+
+  // Bounce normal indicators & reflection sparks
+  for (const bounce of mechanism.bounces || []) {
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(bounce.x, bounce.y);
+    ctx.lineTo(bounce.x + bounce.nx * 26, bounce.y + bounce.ny * 26);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#fff6cc";
+    ctx.beginPath();
+    ctx.arc(bounce.x, bounce.y, 4.5, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Active reflected hyphae beam
