@@ -12,6 +12,7 @@ import {
   createNodes,
   createPlayer,
 } from "./entities.js";
+import { updateExplorerAnimation } from "./explorer.js";
 import { InputManager } from "./input.js";
 import { GameLoop } from "./loop.js";
 import { Renderer } from "./renderer.js";
@@ -167,9 +168,11 @@ export class MyceliumSextantGame {
   updatePlaying(dt) {
     const player = this.world.player;
     const move = this.input.getMovementVector();
+    const running = this.input.isRunning();
+    const speedMultiplier = running ? 1.5 : 1;
 
-    player.vx += move.x * GAMEPLAY.playerSpeed * 6.5 * dt;
-    player.vy += move.y * GAMEPLAY.playerSpeed * 6.5 * dt;
+    player.vx += move.x * GAMEPLAY.playerSpeed * speedMultiplier * 6.5 * dt;
+    player.vy += move.y * GAMEPLAY.playerSpeed * speedMultiplier * 6.5 * dt;
 
     const drag = Math.exp(-GAMEPLAY.playerDrag * dt);
     player.vx *= drag;
@@ -181,15 +184,25 @@ export class MyceliumSextantGame {
 
     if (this.input.pointer.active) {
       player.angle = Math.atan2(this.input.pointer.y - player.y, this.input.pointer.x - player.x);
+      if (Math.abs(this.input.pointer.x - player.x) > 4) {
+        player.facing = this.input.pointer.x >= player.x ? 1 : -1;
+      }
     } else if (Math.hypot(move.x, move.y) > 0.01) {
       player.angle = Math.atan2(move.y, move.x);
+      if (Math.abs(move.x) > 0.05) {
+        player.facing = move.x >= 0 ? 1 : -1;
+      }
     }
+
+    const currentSpeed = Math.hypot(player.vx, player.vy);
+    updateExplorerAnimation(player, currentSpeed, running, dt);
 
     if (player.invulnerable > 0) player.invulnerable = Math.max(0, player.invulnerable - dt);
     if (player.tetherCooldown > 0) player.tetherCooldown = Math.max(0, player.tetherCooldown - dt);
 
     this.updateTargetNode();
     if (this.input.consumeAction() && player.tetherCooldown <= 0) {
+      player.interactTimer = 0.38;
       this.tryLinkTargetNode();
     }
 

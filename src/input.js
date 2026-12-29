@@ -84,6 +84,10 @@ export class InputManager {
     return { x, y };
   }
 
+  isRunning() {
+    return this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
+  }
+
   consumeKeyPress(code) {
     if (this.justPressed.has(code)) {
       this.justPressed.delete(code);

@@ -1,5 +1,6 @@
 import { COLORS, GAMEPLAY, VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from "./config.js";
 import { drawSubterraneanEnvironment } from "./environment.js";
+import { drawExplorer } from "./explorer.js";
 
 export class Renderer {
   constructor(viewport) {
@@ -237,38 +238,7 @@ export class Renderer {
   }
 
   drawPlayer(player, time) {
-    const ctx = this.ctx;
-    if (player.invulnerable > 0 && Math.floor(time * 14) % 2 === 0) {
-      ctx.globalAlpha = 0.42;
-    }
-
-    ctx.save();
-    ctx.translate(player.x, player.y);
-    ctx.rotate(player.angle);
-
-    // Outer glow
-    ctx.fillStyle = "rgba(94, 242, 182, 0.2)";
-    ctx.beginPath();
-    ctx.arc(0, 0, player.radius * 1.7, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Craft body (sextant pointer silhouette)
-    ctx.fillStyle = COLORS.player;
-    ctx.beginPath();
-    ctx.moveTo(player.radius + 5, 0);
-    ctx.lineTo(-player.radius * 0.85, -player.radius * 0.78);
-    ctx.lineTo(-player.radius * 0.4, 0);
-    ctx.lineTo(-player.radius * 0.85, player.radius * 0.78);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = COLORS.playerCore;
-    ctx.beginPath();
-    ctx.arc(2, 0, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-    ctx.globalAlpha = 1;
+    drawExplorer(this.ctx, player, time);
   }
 
   drawFrameBorder() {
