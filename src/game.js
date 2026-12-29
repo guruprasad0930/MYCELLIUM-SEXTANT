@@ -83,8 +83,10 @@ export class MyceliumSextantGame {
     this.ui.startBtn.addEventListener("click", () => this.startNewRun());
     this.ui.resumeBtn.addEventListener("click", () => this.resume());
     this.ui.restartFromPauseBtn.addEventListener("click", () => this.startNewRun());
+    this.ui.menuFromPauseBtn.addEventListener("click", () => this.returnToMenu());
     this.ui.continueBtn.addEventListener("click", () => this.continueNextSector());
     this.ui.retryBtn.addEventListener("click", () => this.startNewRun());
+    this.ui.menuFromEndBtn.addEventListener("click", () => this.returnToMenu());
 
     this.ui.settingsBtn.addEventListener("click", () => {
       this.ui.settingsOverlay.hidden = false;
@@ -130,6 +132,10 @@ export class MyceliumSextantGame {
     this.loop.stop();
     this.input.detach();
     this.viewport.detach();
+  }
+
+  returnToMenu() {
+    this.state.transition(GAME_STATES.MENU);
   }
 
   continueNextSector() {

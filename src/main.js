@@ -34,8 +34,10 @@ const ui = {
   settingMute: document.getElementById("settingMute"),
   resumeBtn: document.getElementById("resumeBtn"),
   restartFromPauseBtn: document.getElementById("restartFromPauseBtn"),
+  menuFromPauseBtn: document.getElementById("menuFromPauseBtn"),
   continueBtn: document.getElementById("continueBtn"),
   retryBtn: document.getElementById("retryBtn"),
+  menuFromEndBtn: document.getElementById("menuFromEndBtn"),
 };
 
 const game = new MyceliumSextantGame(canvas, ui);
