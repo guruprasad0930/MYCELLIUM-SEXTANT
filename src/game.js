@@ -133,7 +133,7 @@ export class MyceliumSextantGame {
 
   setupSector(level) {
     const nodeCount = GAMEPLAY.baseNodesPerLevel + Math.min(level - 1, 5);
-    const hazardCount = GAMEPLAY.baseHazardsPerLevel + Math.min(level - 1, 6);
+    const hazardCount = level === 1 ? 2 : GAMEPLAY.baseHazardsPerLevel + Math.min(level - 1, 6);
 
     this.world.level = level;
     this.world.nodes = createNodes(nodeCount);
@@ -141,6 +141,21 @@ export class MyceliumSextantGame {
     this.world.hazards = createHazards(hazardCount, level);
     this.world.activeNode = null;
     this.world.targetNode = null;
+
+    // Gradually introduce new mirror puzzle angles and faster shoals per sector
+    if (this.world.sextant) {
+      this.world.sextant.mirrors.forEach((m, idx) => {
+        const base = idx === 0 ? 0.62 : -0.58;
+        m.angle = base + (level - 1) * (idx === 0 ? 0.14 : -0.16);
+      });
+    }
+    if (this.world.lanes) {
+      const shoalScale = 1 + (level - 1) * 0.22;
+      this.world.lanes.shoals.forEach((s, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        s.vx = dir * (72 + idx * 14) * shoalScale;
+      });
+    }
 
     this.world.player.x = VIRTUAL_WIDTH * 0.5;
     this.world.player.y = VIRTUAL_HEIGHT * 0.5;
