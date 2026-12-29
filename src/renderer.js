@@ -1,4 +1,5 @@
 import { COLORS, GAMEPLAY, VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from "./config.js";
+import { drawSubterraneanEnvironment } from "./environment.js";
 
 export class Renderer {
   constructor(viewport) {
@@ -20,12 +21,25 @@ export class Renderer {
     ctx.clip();
 
     if (world.isMenu) {
-      this.drawMenuForest(world.time, world.spores, world.settings);
+      drawSubterraneanEnvironment(ctx, {
+        time: world.time,
+        spores: world.spores,
+        glow: world.settings.glow,
+        reducedMotion: world.settings.reducedMotion,
+        intensity: 1,
+      });
       this.drawFrameBorder();
       ctx.restore();
       return;
     }
 
+    drawSubterraneanEnvironment(ctx, {
+      time: world.time,
+      spores: world.spores,
+      glow: world.settings.glow,
+      reducedMotion: world.settings.reducedMotion,
+      intensity: 0.45,
+    });
     this.drawBackground(world.time);
     this.drawAmbientSpores(world.spores, world.time);
     this.drawLinks(world.links, world.time);
@@ -41,19 +55,6 @@ export class Renderer {
 
   drawBackground(time) {
     const ctx = this.ctx;
-    const gradient = ctx.createRadialGradient(
-      VIRTUAL_WIDTH * 0.5,
-      VIRTUAL_HEIGHT * 0.45,
-      80,
-      VIRTUAL_WIDTH * 0.5,
-      VIRTUAL_HEIGHT * 0.5,
-      VIRTUAL_WIDTH * 0.7
-    );
-    gradient.addColorStop(0, COLORS.bgGlow);
-    gradient.addColorStop(1, COLORS.bgDeep);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
-
     // Subtle sextant coordinate grid
     ctx.strokeStyle = COLORS.grid;
     ctx.lineWidth = 1;
