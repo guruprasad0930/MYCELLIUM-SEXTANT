@@ -32,6 +32,7 @@ const ui = {
   settingReducedMotion: document.getElementById("settingReducedMotion"),
   resumeBtn: document.getElementById("resumeBtn"),
   restartFromPauseBtn: document.getElementById("restartFromPauseBtn"),
+  continueBtn: document.getElementById("continueBtn"),
   retryBtn: document.getElementById("retryBtn"),
 };
 

@@ -80,6 +80,7 @@ export class MyceliumSextantGame {
     this.ui.startBtn.addEventListener("click", () => this.startNewRun());
     this.ui.resumeBtn.addEventListener("click", () => this.resume());
     this.ui.restartFromPauseBtn.addEventListener("click", () => this.startNewRun());
+    this.ui.continueBtn.addEventListener("click", () => this.continueNextSector());
     this.ui.retryBtn.addEventListener("click", () => this.startNewRun());
 
     this.ui.settingsBtn.addEventListener("click", () => {
@@ -118,6 +119,12 @@ export class MyceliumSextantGame {
     this.loop.stop();
     this.input.detach();
     this.viewport.detach();
+  }
+
+  continueNextSector() {
+    this.setupSector(this.world.level + 1);
+    this.state.transition(GAME_STATES.PLAYING);
+    this.updateHUD();
   }
 
   startNewRun() {
@@ -352,7 +359,7 @@ export class MyceliumSextantGame {
     const allLinked = this.world.nodes.every((n) => n.linked);
     if (allLinked) {
       this.world.score += GAMEPLAY.scorePerSector;
-      this.setupSector(this.world.level + 1);
+      this.state.transition(GAME_STATES.VICTORY);
     }
   }
 
@@ -465,10 +472,22 @@ export class MyceliumSextantGame {
       this.ui.howToPlayOverlay.hidden = true;
     }
 
-    if (state === GAME_STATES.GAME_OVER) {
-      this.ui.endEyebrow.textContent = "SIGNAL LOST";
+    if (state === GAME_STATES.VICTORY) {
+      const mins = Math.floor(this.world.runTime / 60);
+      const secs = Math.floor(this.world.runTime % 60);
+      const clock = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      this.ui.endEyebrow.textContent = `LEVEL ${this.world.level} COMPLETE`;
+      this.ui.endTitle.textContent = "YOU WIN";
+      this.ui.endSummary.textContent = `Route: ${this.world.nodes.length}/${this.world.nodes.length} · Score: ${this.world.score} · Time: ${clock} · Lives: ${this.world.player.health}`;
+      this.ui.continueBtn.hidden = false;
+      this.ui.continueBtn.textContent = `Continue to Level ${this.world.level + 1}`;
+      this.ui.retryBtn.textContent = "Restart";
+    } else if (state === GAME_STATES.GAME_OVER) {
+      this.ui.endEyebrow.textContent = "OUT / GAME OVER";
       this.ui.endTitle.textContent = "Blight Overtook the Root";
-      this.ui.endSummary.textContent = `Spores gathered: ${this.world.score} · Sector reached: ${this.world.level}`;
+      this.ui.endSummary.textContent = `Score: ${this.world.score} · Sector reached: ${this.world.level}`;
+      this.ui.continueBtn.hidden = true;
+      this.ui.retryBtn.textContent = "Restart";
     }
   }
 
