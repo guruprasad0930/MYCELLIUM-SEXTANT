@@ -3,6 +3,7 @@ import {
   circlesOverlap,
   clampCircleToBounds,
   distance,
+  resolveCircleSegmentCollision,
 } from "./collision.js";
 import { COLORS, GAMEPLAY, VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from "./config.js";
 import {
@@ -188,6 +189,9 @@ export class MyceliumSextantGame {
     player.x += player.vx * dt;
     player.y += player.vy * dt;
     clampCircleToBounds(player, VIRTUAL_WIDTH, VIRTUAL_HEIGHT, 10);
+    for (const b of this.world.sextant.bumpers) {
+      resolveCircleSegmentCollision(player, b.x1, b.y1, b.x2, b.y2, 0.35);
+    }
 
     if (this.input.pointer.active) {
       player.angle = Math.atan2(this.input.pointer.y - player.y, this.input.pointer.x - player.x);
@@ -309,6 +313,9 @@ export class MyceliumSextantGame {
       hazard.x += hazard.vx * dt;
       hazard.y += hazard.vy * dt;
       bounceCircleOffBounds(hazard, VIRTUAL_WIDTH, VIRTUAL_HEIGHT, 6);
+      for (const b of this.world.sextant.bumpers) {
+        resolveCircleSegmentCollision(hazard, b.x1, b.y1, b.x2, b.y2, 1.0);
+      }
     }
   }
 

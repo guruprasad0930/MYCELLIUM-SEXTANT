@@ -168,7 +168,10 @@ export function traceSextantBeam(mechanism, nodes) {
     points.push({ x: best.x, y: best.y });
 
     if (bestType === "node") {
-      hitTarget = bestRef;
+      // Signals must reach the target only through valid indirect rebounds (at least 1 bounce)
+      if (bounce > 0) {
+        hitTarget = bestRef;
+      }
       break;
     }
 

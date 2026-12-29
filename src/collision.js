@@ -61,3 +61,35 @@ export function segmentIntersectsCircle(x1, y1, x2, y2, circle) {
   const distY = circle.y - closestY;
   return distX * distX + distY * distY <= circle.radius * circle.radius;
 }
+
+export function resolveCircleSegmentCollision(entity, x1, y1, x2, y2, restitution = 0.85) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return false;
+
+  let t = ((entity.x - x1) * dx + (entity.y - y1) * dy) / lenSq;
+  t = Math.max(0, Math.min(1, t));
+  const closestX = x1 + t * dx;
+  const closestY = y1 + t * dy;
+
+  const nxRaw = entity.x - closestX;
+  const nyRaw = entity.y - closestY;
+  const dist = Math.hypot(nxRaw, nyRaw);
+
+  if (dist < entity.radius && dist > 1e-6) {
+    const nx = nxRaw / dist;
+    const ny = nyRaw / dist;
+    const overlap = entity.radius - dist;
+    entity.x += nx * overlap;
+    entity.y += ny * overlap;
+
+    const vn = entity.vx * nx + entity.vy * ny;
+    if (vn < 0) {
+      entity.vx -= (1 + restitution) * vn * nx;
+      entity.vy -= (1 + restitution) * vn * ny;
+    }
+    return true;
+  }
+  return false;
+}
