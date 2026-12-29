@@ -302,7 +302,7 @@ export class MyceliumSextantGame {
 
     this.updateHazards(dt);
     this.checkHazardCollisions();
-    updateSporeDeadEnds(this.world.sporeVents, dt, this.world.time);
+    updateSporeDeadEnds(this.world.sporeVents, dt, this.world.time, this.world.level);
     checkSporeDeadEndCollisions(this.world.sporeVents, player, (vent, nx, ny) => {
       player.health -= 1;
       player.invulnerable = GAMEPLAY.invulnerableTime;

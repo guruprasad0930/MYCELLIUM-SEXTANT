@@ -9,15 +9,17 @@ export function createSporeDeadEnds() {
   ];
 }
 
-export function updateSporeDeadEnds(vents, dt, time) {
+export function updateSporeDeadEnds(vents, dt, time, level = 1) {
+  const speedScale = 1 + Math.min(level - 1, 5) * 0.14;
   for (const vent of vents) {
-    const cycle = ((time + vent.phase) % vent.period) / vent.period;
-    if (cycle < 0.5) {
+    const period = Math.max(3.6, vent.period / speedScale);
+    const cycle = ((time + vent.phase) % period) / period;
+    if (cycle < 0.48) {
       vent.state = "dormant";
       vent.pulse = 0;
     } else if (cycle < 0.72) {
       vent.state = "warning";
-      vent.pulse = (cycle - 0.5) / 0.22;
+      vent.pulse = (cycle - 0.48) / 0.24;
     } else {
       vent.state = "active";
       vent.pulse = Math.sin(time * 12 + vent.phase) * 0.5 + 0.5;
