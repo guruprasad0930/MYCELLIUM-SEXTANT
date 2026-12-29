@@ -33,6 +33,7 @@ export function drawSubterraneanEnvironment(ctx, { time, spores, glow = 1, reduc
   drawFarCavernLayers(ctx);
   drawLightShafts(ctx, t, glow * intensity);
   drawGiantRoots(ctx, t);
+  drawHangingVines(ctx, t, glow * intensity);
   drawMidgroundRidges(ctx);
   drawUndergroundWater(ctx, t, glow * intensity);
   drawCrystalFormations(ctx, t, glow * intensity);
@@ -296,4 +297,27 @@ function drawCeilingFraming(ctx) {
   ctx.lineTo(VIRTUAL_WIDTH, 0);
   ctx.closePath();
   ctx.fill();
+}
+
+function drawHangingVines(ctx, t, glow) {
+  const vines = [140, 290, 445, 595, 740, 910, 1060, 1185];
+  for (let i = 0; i < vines.length; i += 1) {
+    const x = vines[i];
+    const len = 78 + (i % 3) * 44;
+    const sway = Math.sin(t * 0.9 + i * 1.3) * 12;
+
+    ctx.strokeStyle = "rgba(42, 110, 88, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.quadraticCurveTo(x + sway * 0.5, len * 0.5, x + sway, len);
+    ctx.stroke();
+
+    // Glowing hanging spore pod
+    const alpha = Math.min(0.9, (0.45 + 0.3 * Math.sin(t * 2 + i)) * glow);
+    ctx.fillStyle = i % 2 === 0 ? `rgba(94, 242, 182, ${alpha})` : `rgba(103, 240, 255, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(x + sway, len, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }

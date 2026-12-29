@@ -3,16 +3,21 @@ import { VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from "./config.js";
 export function createSeaLanes() {
   return {
     safeLanes: [
-      { x: 180, y: 180, w: 920, h: 68, label: "SAFE LANE" },
-      { x: 180, y: 472, w: 920, h: 68, label: "SAFE LANE" },
+      { x: 140, y: 158, w: 410, h: 60, label: "SAFE LANE" },
+      { x: 730, y: 158, w: 410, h: 60, label: "SAFE LANE" },
+      { x: 350, y: 330, w: 580, h: 58, label: "SPLIT LANE" },
+      { x: 140, y: 498, w: 410, h: 60, label: "SAFE LANE" },
+      { x: 730, y: 498, w: 410, h: 60, label: "SAFE LANE" },
     ],
     shoals: [
-      { x: 320, y: 318, w: 148, h: 64, vx: 88, minX: 110, maxX: VIRTUAL_WIDTH - 258, label: "BLOCKED" },
-      { x: 820, y: 200, w: 120, h: 52, vx: -72, minX: 130, maxX: VIRTUAL_WIDTH - 250, label: "BLOCKED" },
+      { x: 250, y: 248, w: 142, h: 54, vx: 88, minX: 110, maxX: VIRTUAL_WIDTH - 252, label: "BLOCKED" },
+      { x: 840, y: 248, w: 132, h: 52, vx: -78, minX: 130, maxX: VIRTUAL_WIDTH - 262, label: "BLOCKED" },
+      { x: 460, y: 418, w: 150, h: 54, vx: 94, minX: 120, maxX: VIRTUAL_WIDTH - 270, label: "BLOCKED" },
+      { x: 880, y: 584, w: 128, h: 48, vx: -68, minX: 140, maxX: VIRTUAL_WIDTH - 268, label: "BLOCKED" },
     ],
     dangerZones: [
-      { x: 540, y: 150, w: 200, h: 128, phase: 0, period: 5.5, active: false },
-      { x: 540, y: 442, w: 200, h: 128, phase: 2.75, period: 5.5, active: false },
+      { x: 556, y: 140, w: 168, h: 108, phase: 0, period: 5.2, active: false },
+      { x: 556, y: 472, w: 168, h: 108, phase: 2.6, period: 5.2, active: false },
     ],
   };
 }
