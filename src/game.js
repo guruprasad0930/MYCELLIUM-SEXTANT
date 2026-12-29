@@ -21,6 +21,11 @@ import {
   rotateSelectedMirror,
   traceSextantBeam,
 } from "./sextant.js";
+import {
+  checkSporeDeadEndCollisions,
+  createSporeDeadEnds,
+  updateSporeDeadEnds,
+} from "./sporeVents.js";
 import { InputManager } from "./input.js";
 import { GameLoop } from "./loop.js";
 import { Renderer } from "./renderer.js";
@@ -59,6 +64,7 @@ export class MyceliumSextantGame {
       spores: createAmbientSpores(60),
       sextant: createSextantMechanism(),
       lanes: createSeaLanes(),
+      sporeVents: createSporeDeadEnds(),
       activeNode: null,
       targetNode: null,
     };
@@ -264,6 +270,17 @@ export class MyceliumSextantGame {
 
     this.updateHazards(dt);
     this.checkHazardCollisions();
+    updateSporeDeadEnds(this.world.sporeVents, dt, this.world.time);
+    checkSporeDeadEndCollisions(this.world.sporeVents, player, (vent, nx, ny) => {
+      player.health -= 1;
+      player.invulnerable = GAMEPLAY.invulnerableTime;
+      player.vx += nx * 320;
+      player.vy += ny * 320;
+      this.world.particles.push(...createBurstParticles(vent.x, vent.y, COLORS.hazard, 18));
+      if (player.health <= 0) {
+        this.state.transition(GAME_STATES.GAME_OVER);
+      }
+    });
     this.updateHUD();
   }
 

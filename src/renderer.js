@@ -3,6 +3,7 @@ import { drawSubterraneanEnvironment } from "./environment.js";
 import { drawExplorer } from "./explorer.js";
 import { drawSeaLanes } from "./lanes.js";
 import { drawSextantMechanism } from "./sextant.js";
+import { drawSporeDeadEnds } from "./sporeVents.js";
 
 export class Renderer {
   constructor(viewport) {
@@ -45,6 +46,7 @@ export class Renderer {
     });
     this.drawBackground(world.time);
     drawSeaLanes(ctx, world.lanes, world.time);
+    drawSporeDeadEnds(ctx, world.sporeVents, world.time);
     this.drawAmbientSpores(world.spores, world.time);
     drawSextantMechanism(ctx, world.sextant, world.time);
     this.drawLinks(world.links, world.time);
