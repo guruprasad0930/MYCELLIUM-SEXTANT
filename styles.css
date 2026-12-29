@@ -170,6 +170,120 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
+.menu-overlay {
+  background: radial-gradient(circle at 50% 42%, rgba(8, 30, 22, 0.14) 0%, rgba(3, 9, 7, 0.62) 78%);
+  backdrop-filter: none;
+}
+
+.menu-shell {
+  width: min(560px, 100%);
+  padding: 40px 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fantasy-title {
+  margin: 4px 0 10px;
+  font-family: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+  font-size: clamp(40px, 6.2vw, 66px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  color: #f4ffe9;
+  text-shadow:
+    0 0 18px rgba(94, 242, 182, 0.55),
+    0 0 48px rgba(94, 242, 182, 0.28),
+    0 8px 24px rgba(0, 0, 0, 0.85);
+}
+
+.menu-tagline {
+  margin: 0 0 34px;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: rgba(214, 248, 232, 0.84);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(290px, 100%);
+}
+
+.btn-play {
+  padding: 15px 32px;
+  font-size: 16px;
+  letter-spacing: 0.18em;
+  color: #04130c;
+  background: linear-gradient(135deg, #f6d57a 0%, #5ef2b6 55%, #2fd4a0 100%);
+  box-shadow: 0 0 28px rgba(94, 242, 182, 0.4), 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.btn-play:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 38px rgba(94, 242, 182, 0.62), 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.btn-menu {
+  padding: 13px 28px;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: #e6fff5;
+  background: rgba(8, 26, 20, 0.62);
+  border: 1px solid rgba(114, 242, 189, 0.38);
+  backdrop-filter: blur(8px);
+}
+
+.btn-menu:hover {
+  border-color: rgba(246, 196, 83, 0.72);
+  background: rgba(14, 42, 32, 0.82);
+  box-shadow: 0 0 22px rgba(246, 196, 83, 0.2);
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 18px 0 26px;
+  text-align: left;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.setting-row input[type="range"] {
+  width: 170px;
+  accent-color: var(--accent);
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.guide-list {
+  margin: 16px 0 26px;
+  padding-left: 18px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.guide-list strong {
+  color: var(--text);
+}
+
 @media (max-width: 640px) {
   .hud {
     gap: 14px;

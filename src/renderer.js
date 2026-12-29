@@ -19,6 +19,13 @@ export class Renderer {
     ctx.rect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
     ctx.clip();
 
+    if (world.isMenu) {
+      this.drawMenuForest(world.time, world.spores, world.settings);
+      this.drawFrameBorder();
+      ctx.restore();
+      return;
+    }
+
     this.drawBackground(world.time);
     this.drawAmbientSpores(world.spores, world.time);
     this.drawLinks(world.links, world.time);
@@ -268,5 +275,151 @@ export class Renderer {
     ctx.strokeStyle = "rgba(94, 242, 182, 0.22)";
     ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, VIRTUAL_WIDTH - 2, VIRTUAL_HEIGHT - 2);
+  }
+
+  drawMenuForest(time, spores, settings) {
+    const ctx = this.ctx;
+    const t = settings.reducedMotion ? 0 : time;
+    const glow = settings.glow;
+
+    // Deep underground cavern sky gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, VIRTUAL_HEIGHT);
+    bg.addColorStop(0, "#03090c");
+    bg.addColorStop(0.45, "#071a18");
+    bg.addColorStop(0.82, "#0b241d");
+    bg.addColorStop(1, "#05100c");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+
+    // Animated magical light shafts from above
+    ctx.save();
+    for (let i = 0; i < 4; i += 1) {
+      const sway = Math.sin(t * 0.28 + i * 1.7) * 32;
+      const topX = 240 + i * 270 + sway;
+      const beamWidth = 110 + (i % 2) * 55;
+      const shaft = ctx.createLinearGradient(topX, 0, topX + 90, VIRTUAL_HEIGHT);
+      const alpha = Math.min(0.22, (0.075 + 0.03 * Math.sin(t * 0.9 + i)) * glow);
+      shaft.addColorStop(0, `rgba(116, 255, 206, ${alpha})`);
+      shaft.addColorStop(0.55, `rgba(246, 196, 83, ${alpha * 0.45})`);
+      shaft.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = shaft;
+      ctx.beginPath();
+      ctx.moveTo(topX - beamWidth * 0.45, 0);
+      ctx.lineTo(topX + beamWidth * 0.45, 0);
+      ctx.lineTo(topX + beamWidth * 1.35 + 80, VIRTUAL_HEIGHT);
+      ctx.lineTo(topX - beamWidth * 0.75 + 80, VIRTUAL_HEIGHT);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Distant stalactites & hanging root silhouettes
+    ctx.fillStyle = "#040c0a";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let x = 0; x <= VIRTUAL_WIDTH; x += 64) {
+      const drop = 42 + Math.sin(x * 0.017) * 28 + Math.cos(x * 0.043) * 18;
+      ctx.lineTo(x, drop);
+    }
+    ctx.lineTo(VIRTUAL_WIDTH, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Underground forest silhouettes (giant subterranean trunks)
+    ctx.fillStyle = "#05120f";
+    const trunks = [
+      { x: 90, w: 68 },
+      { x: 245, w: 42 },
+      { x: 1015, w: 48 },
+      { x: 1175, w: 78 },
+    ];
+    for (const trunk of trunks) {
+      ctx.beginPath();
+      ctx.moveTo(trunk.x - trunk.w * 0.7, VIRTUAL_HEIGHT);
+      ctx.quadraticCurveTo(trunk.x - trunk.w * 0.2, VIRTUAL_HEIGHT * 0.5, trunk.x - trunk.w * 0.35, 0);
+      ctx.lineTo(trunk.x + trunk.w * 0.35, 0);
+      ctx.quadraticCurveTo(trunk.x + trunk.w * 0.25, VIRTUAL_HEIGHT * 0.5, trunk.x + trunk.w * 0.85, VIRTUAL_HEIGHT);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Distant forest hills / mossy ridges
+    ctx.fillStyle = "#071813";
+    ctx.beginPath();
+    ctx.moveTo(0, VIRTUAL_HEIGHT);
+    ctx.lineTo(0, 560);
+    ctx.quadraticCurveTo(260, 490, 560, 550);
+    ctx.quadraticCurveTo(920, 610, VIRTUAL_WIDTH, 520);
+    ctx.lineTo(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing mushroom clusters
+    const mushrooms = [
+      { x: 165, y: 638, h: 135, r: 72, color: "#5ef2b6", glow: "rgba(94, 242, 182, 0.38)", p: 0.2 },
+      { x: 265, y: 660, h: 86, r: 44, color: "#6be8ff", glow: "rgba(107, 232, 255, 0.32)", p: 1.4 },
+      { x: 350, y: 678, h: 52, r: 28, color: "#f6c453", glow: "rgba(246, 196, 83, 0.32)", p: 2.3 },
+      { x: 960, y: 674, h: 64, r: 34, color: "#f6c453", glow: "rgba(246, 196, 83, 0.3)", p: 0.9 },
+      { x: 1055, y: 654, h: 112, r: 58, color: "#6be8ff", glow: "rgba(107, 232, 255, 0.34)", p: 2.0 },
+      { x: 1150, y: 632, h: 150, r: 78, color: "#5ef2b6", glow: "rgba(94, 242, 182, 0.4)", p: 3.1 },
+    ];
+
+    for (const m of mushrooms) {
+      const pulse = 1 + Math.sin(t * 1.9 + m.p) * 0.14;
+      const capY = m.y - m.h;
+
+      // Ambient halo
+      const halo = ctx.createRadialGradient(m.x, capY, 6, m.x, capY, m.r * 2.1 * pulse * glow);
+      halo.addColorStop(0, m.glow);
+      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(m.x, capY, m.r * 2.1 * pulse * glow, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stem
+      ctx.strokeStyle = "#18392f";
+      ctx.lineWidth = Math.max(8, m.r * 0.22);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.quadraticCurveTo(m.x + Math.sin(m.p) * 14, m.y - m.h * 0.5, m.x, capY + 6);
+      ctx.stroke();
+
+      // Glowing cap
+      ctx.fillStyle = m.color;
+      ctx.globalAlpha = 0.88;
+      ctx.beginPath();
+      ctx.ellipse(m.x, capY + 6, m.r, m.r * 0.5, 0, Math.PI, 0, false);
+      ctx.quadraticCurveTo(m.x, capY + m.r * 0.26, m.x - m.r, capY + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Bright underside gills
+      ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(m.x, capY + 8, m.r * 0.82, m.r * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Floating bioluminescent spores
+    for (const spore of spores) {
+      const shimmer = 0.35 + 0.45 * Math.sin(t * 2.4 + spore.phase);
+      const r = spore.size * 1.45;
+      ctx.fillStyle = spore.phase > 3.2
+        ? `rgba(246, 196, 83, ${shimmer})`
+        : `rgba(116, 255, 206, ${shimmer})`;
+      ctx.beginPath();
+      ctx.arc(spore.x, spore.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft foreground floor mist
+    const mist = ctx.createLinearGradient(0, VIRTUAL_HEIGHT - 120, 0, VIRTUAL_HEIGHT);
+    mist.addColorStop(0, "rgba(10, 40, 30, 0)");
+    mist.addColorStop(1, "rgba(6, 22, 16, 0.82)");
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, VIRTUAL_HEIGHT - 120, VIRTUAL_WIDTH, 120);
   }
 }

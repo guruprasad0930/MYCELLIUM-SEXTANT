@@ -29,17 +29,56 @@
       </div>
     </div>
 
-    <div class="overlay" id="menuOverlay">
+    <div class="overlay menu-overlay" id="menuOverlay">
+      <div class="menu-shell">
+        <p class="eyebrow">✦ UNDERGROUND ATLAS ✦</p>
+        <h1 class="fantasy-title">Mycelium Sextant</h1>
+        <p class="menu-tagline">Chart the bioluminescent canopy beneath the roots.</p>
+        <nav class="menu-actions" aria-label="Main menu">
+          <button id="startBtn" class="btn-play" type="button">PLAY</button>
+          <button id="settingsBtn" class="btn-menu" type="button">SETTINGS</button>
+          <button id="howToPlayBtn" class="btn-menu" type="button">HOW TO PLAY</button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="overlay" id="settingsOverlay" hidden>
       <div class="panel">
-        <p class="eyebrow">BIOLUMINESCENT NAVIGATION</p>
-        <h1>Mycelium Sextant</h1>
-        <p class="subtitle">
-          Steer your spore craft with <strong>WASD / Arrows</strong>, aim the sextant with your
-          <strong>mouse</strong>, and press <strong>Space / Click</strong> to fire a mycelium tether
-          between glowing nutrient nodes while dodging blight drifts.
-        </p>
+        <p class="eyebrow">SANCTUARY</p>
+        <h2>Settings</h2>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Magical Lighting</span>
+            <input id="settingGlow" type="range" min="0.4" max="1.6" step="0.1" value="1" />
+          </label>
+          <label class="setting-row">
+            <span>Floating Spores</span>
+            <input id="settingSpores" type="range" min="20" max="120" step="10" value="60" />
+          </label>
+          <label class="setting-row checkbox-row">
+            <span>Reduced Motion</span>
+            <input id="settingReducedMotion" type="checkbox" />
+          </label>
+        </div>
         <div class="actions">
-          <button id="startBtn" type="button">Begin Expedition</button>
+          <button id="closeSettingsBtn" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="howToPlayOverlay" hidden>
+      <div class="panel">
+        <p class="eyebrow">FIELD GUIDE</p>
+        <h2>How to Play</h2>
+        <ul class="guide-list">
+          <li><strong>Steer:</strong> Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to glide through the cavern.</li>
+          <li><strong>Aim Sextant:</strong> Move your <strong>mouse</strong> (or touch) to rotate the brass sightline.</li>
+          <li><strong>Tether Nodes:</strong> Press <strong>Space</strong> or <strong>Click</strong> when a golden nutrient node locks in range.</li>
+          <li><strong>Survive:</strong> Avoid drifting crimson <strong>blight spores</strong>. Link every node to advance to the next sector.</li>
+          <li><strong>Pause:</strong> Press <strong>P</strong> or <strong>Esc</strong> at any time.</li>
+        </ul>
+        <div class="actions">
+          <button id="closeHowToPlayBtn" type="button">Got It</button>
         </div>
       </div>
     </div>

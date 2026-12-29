@@ -36,12 +36,18 @@ export class MyceliumSextantGame {
       time: 0,
       level: 1,
       score: 0,
+      isMenu: true,
+      settings: {
+        glow: 1,
+        sporeCount: 60,
+        reducedMotion: false,
+      },
       player: createPlayer(),
       nodes: [],
       links: [],
       hazards: [],
       particles: [],
-      spores: createAmbientSpores(44),
+      spores: createAmbientSpores(60),
       activeNode: null,
       targetNode: null,
     };
@@ -57,6 +63,31 @@ export class MyceliumSextantGame {
     this.ui.resumeBtn.addEventListener("click", () => this.resume());
     this.ui.restartFromPauseBtn.addEventListener("click", () => this.startNewRun());
     this.ui.retryBtn.addEventListener("click", () => this.startNewRun());
+
+    this.ui.settingsBtn.addEventListener("click", () => {
+      this.ui.settingsOverlay.hidden = false;
+    });
+    this.ui.closeSettingsBtn.addEventListener("click", () => {
+      this.ui.settingsOverlay.hidden = true;
+    });
+    this.ui.howToPlayBtn.addEventListener("click", () => {
+      this.ui.howToPlayOverlay.hidden = false;
+    });
+    this.ui.closeHowToPlayBtn.addEventListener("click", () => {
+      this.ui.howToPlayOverlay.hidden = true;
+    });
+
+    this.ui.settingGlow.addEventListener("input", (event) => {
+      this.world.settings.glow = Number(event.target.value);
+    });
+    this.ui.settingSpores.addEventListener("input", (event) => {
+      const count = Number(event.target.value);
+      this.world.settings.sporeCount = count;
+      this.world.spores = createAmbientSpores(count);
+    });
+    this.ui.settingReducedMotion.addEventListener("change", (event) => {
+      this.world.settings.reducedMotion = event.target.checked;
+    });
   }
 
   start() {
@@ -288,10 +319,16 @@ export class MyceliumSextantGame {
   }
 
   syncUI(state) {
+    this.world.isMenu = state === GAME_STATES.MENU;
     this.ui.menuOverlay.hidden = state !== GAME_STATES.MENU;
     this.ui.pauseOverlay.hidden = state !== GAME_STATES.PAUSED;
     this.ui.endOverlay.hidden = state !== GAME_STATES.GAME_OVER && state !== GAME_STATES.VICTORY;
     this.ui.hud.hidden = state !== GAME_STATES.PLAYING && state !== GAME_STATES.PAUSED;
+
+    if (state !== GAME_STATES.MENU) {
+      this.ui.settingsOverlay.hidden = true;
+      this.ui.howToPlayOverlay.hidden = true;
+    }
 
     if (state === GAME_STATES.GAME_OVER) {
       this.ui.endEyebrow.textContent = "SIGNAL LOST";
