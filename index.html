@@ -12,16 +12,26 @@
 
     <div class="hud" id="hud" hidden>
       <div class="hud-group">
-        <span class="hud-label">SPORES</span>
+        <span class="hud-label">TIME</span>
+        <span class="hud-value" id="hudTimer">00:00</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">SCORE</span>
         <span class="hud-value" id="hudScore">0</span>
       </div>
       <div class="hud-group">
-        <span class="hud-label">LINKS</span>
-        <span class="hud-value" id="hudLinks">0 / 6</span>
+        <span class="hud-label">ALIGNMENT</span>
+        <span class="hud-badge" id="hudAlignment">SEEKING</span>
+      </div>
+      <div class="hud-group hud-progress-wrap">
+        <span class="hud-label">ROUTE <strong id="hudLinks">0 / 5</strong></span>
+        <div class="hud-progress-track">
+          <div class="hud-progress-fill" id="hudProgressBar"></div>
+        </div>
       </div>
       <div class="hud-group">
-        <span class="hud-label">VITALITY</span>
-        <span class="hud-value" id="hudHealth">3</span>
+        <span class="hud-label">LIVES</span>
+        <span class="hud-lives" id="hudHealth">♥♥♥</span>
       </div>
       <div class="hud-group">
         <span class="hud-label">SECTOR</span>

@@ -48,6 +48,7 @@ export class MyceliumSextantGame {
 
     this.world = {
       time: 0,
+      runTime: 0,
       level: 1,
       score: 0,
       isMenu: true,
@@ -121,6 +122,7 @@ export class MyceliumSextantGame {
 
   startNewRun() {
     this.world.score = 0;
+    this.world.runTime = 0;
     this.world.level = 1;
     this.world.player = createPlayer();
     this.world.particles = [];
@@ -182,6 +184,7 @@ export class MyceliumSextantGame {
   }
 
   updatePlaying(dt) {
+    this.world.runTime += dt;
     const player = this.world.player;
     const move = this.input.getMovementVector();
     const running = this.input.isRunning();
@@ -400,11 +403,22 @@ export class MyceliumSextantGame {
   }
 
   updateHUD() {
+    const total = Math.max(1, this.world.nodes.length);
     const linkedCount = this.world.nodes.filter((n) => n.linked).length;
+    const mins = Math.floor(this.world.runTime / 60);
+    const secs = Math.floor(this.world.runTime % 60);
+    const formattedTime = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    const isAligned = Boolean(this.world.sextant.lastHitTarget && !this.world.sextant.lastHitTarget.linked);
+
+    this.ui.hudTimer.textContent = formattedTime;
     this.ui.hudScore.textContent = String(this.world.score);
     this.ui.hudLinks.textContent = `${linkedCount} / ${this.world.nodes.length}`;
-    this.ui.hudHealth.textContent = String(this.world.player.health);
+    this.ui.hudProgressBar.style.width = `${Math.round((linkedCount / total) * 100)}%`;
+    this.ui.hudHealth.textContent = "♥".repeat(Math.max(0, this.world.player.health)) || "—";
     this.ui.hudLevel.textContent = String(this.world.level);
+
+    this.ui.hudAlignment.textContent = isAligned ? "LOCKED" : "SEEKING";
+    this.ui.hudAlignment.classList.toggle("aligned", isAligned);
   }
 
   syncUI(state) {

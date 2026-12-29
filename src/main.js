@@ -4,8 +4,11 @@ const canvas = document.getElementById("gameCanvas");
 
 const ui = {
   hud: document.getElementById("hud"),
+  hudTimer: document.getElementById("hudTimer"),
   hudScore: document.getElementById("hudScore"),
+  hudAlignment: document.getElementById("hudAlignment"),
   hudLinks: document.getElementById("hudLinks"),
+  hudProgressBar: document.getElementById("hudProgressBar"),
   hudHealth: document.getElementById("hudHealth"),
   hudLevel: document.getElementById("hudLevel"),
   menuOverlay: document.getElementById("menuOverlay"),

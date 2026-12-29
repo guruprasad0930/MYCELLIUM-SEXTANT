@@ -69,10 +69,56 @@ canvas {
 }
 
 .hud-value {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
+}
+
+.hud-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-warm);
+  background: rgba(246, 196, 83, 0.14);
+  border: 1px solid rgba(246, 196, 83, 0.4);
+}
+
+.hud-badge.aligned {
+  color: #04140d;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(94, 242, 182, 0.5);
+}
+
+.hud-progress-wrap {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.hud-progress-track {
+  width: 96px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.hud-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-warm), var(--accent));
+  transition: width 0.2s ease;
+}
+
+.hud-lives {
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  color: #ff6b8a;
 }
 
 .overlay {
