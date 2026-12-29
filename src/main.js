@@ -30,6 +30,8 @@ const ui = {
   settingGlow: document.getElementById("settingGlow"),
   settingSpores: document.getElementById("settingSpores"),
   settingReducedMotion: document.getElementById("settingReducedMotion"),
+  settingVolume: document.getElementById("settingVolume"),
+  settingMute: document.getElementById("settingMute"),
   resumeBtn: document.getElementById("resumeBtn"),
   restartFromPauseBtn: document.getElementById("restartFromPauseBtn"),
   continueBtn: document.getElementById("continueBtn"),

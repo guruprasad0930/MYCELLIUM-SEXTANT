@@ -1,3 +1,4 @@
+import { SoundEngine } from "./audio.js";
 import {
   bounceCircleOffBounds,
   circlesOverlap,
@@ -38,6 +39,7 @@ export class MyceliumSextantGame {
     this.ui = ui;
 
     this.state = new StateManager(GAME_STATES.MENU);
+    this.audio = new SoundEngine();
     this.viewport = new ViewportScaler(canvas);
     this.input = new InputManager(canvas, this.viewport);
     this.renderer = new Renderer(this.viewport);
@@ -108,6 +110,14 @@ export class MyceliumSextantGame {
     this.ui.settingReducedMotion.addEventListener("change", (event) => {
       this.world.settings.reducedMotion = event.target.checked;
     });
+    this.ui.settingVolume.addEventListener("input", (event) => {
+      this.audio.unlock();
+      this.audio.setVolume(Number(event.target.value));
+    });
+    this.ui.settingMute.addEventListener("change", (event) => {
+      this.audio.unlock();
+      this.audio.setMuted(event.target.checked);
+    });
   }
 
   start() {
@@ -129,6 +139,7 @@ export class MyceliumSextantGame {
   }
 
   startNewRun() {
+    this.audio.unlock();
     this.world.score = 0;
     this.world.runTime = 0;
     this.world.level = 1;
@@ -275,9 +286,11 @@ export class MyceliumSextantGame {
     if (this.input.keys.has("KeyE")) this.world.sextant.armAngle += 1.8 * dt;
     if (this.input.keys.has("KeyZ") || this.input.keys.has("BracketLeft")) {
       rotateSelectedMirror(this.world.sextant, -1.6 * dt);
+      this.audio.playMirrorRotate();
     }
     if (this.input.keys.has("KeyX") || this.input.keys.has("BracketRight")) {
       rotateSelectedMirror(this.world.sextant, 1.6 * dt);
+      this.audio.playMirrorRotate();
     }
     if (this.input.pointer.active) {
       const hoveredMirror = findMirrorNearPoint(
@@ -361,11 +374,13 @@ export class MyceliumSextantGame {
 
     this.world.activeNode = target;
     this.world.score += GAMEPLAY.scorePerLink;
+    this.audio.playTargetActivate();
     this.world.particles.push(...createBurstParticles(target.x, target.y, COLORS.hypha, 16));
 
     const allLinked = this.world.nodes.every((n) => n.linked);
     if (allLinked) {
       this.world.score += GAMEPLAY.scorePerSector;
+      this.audio.playVictory();
       this.state.transition(GAME_STATES.VICTORY);
     }
   }
@@ -389,6 +404,7 @@ export class MyceliumSextantGame {
       if (circlesOverlap(player, hazard)) {
         player.health -= 1;
         player.invulnerable = GAMEPLAY.invulnerableTime;
+        this.audio.playHazard();
         this.world.particles.push(...createBurstParticles(player.x, player.y, COLORS.hazard, 18));
 
         // Knockback away from the hazard
@@ -399,6 +415,7 @@ export class MyceliumSextantGame {
         player.vy += (dy / dist) * 280;
 
         if (player.health <= 0) {
+          this.audio.playFailure();
           this.state.transition(GAME_STATES.GAME_OVER);
         }
         break;
