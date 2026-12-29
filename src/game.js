@@ -419,6 +419,23 @@ export class MyceliumSextantGame {
 
     this.ui.hudAlignment.textContent = isAligned ? "LOCKED" : "SEEKING";
     this.ui.hudAlignment.classList.toggle("aligned", isAligned);
+
+    // Guided tutorial banner for Level 1: The Hidden Grove
+    const showTutorial = this.state.is(GAME_STATES.PLAYING) && this.world.level === 1;
+    this.ui.tutorialBanner.hidden = !showTutorial;
+    if (showTutorial) {
+      this.ui.tutorialTitle.textContent = "LEVEL 1 · THE HIDDEN GROVE";
+      if (linkedCount === 0 && !isAligned) {
+        this.ui.tutorialStep.textContent =
+          "Aim with your mouse (or Q/E) to bounce the sextant beam off a mirror onto a golden node.";
+      } else if (linkedCount === 0 && isAligned) {
+        this.ui.tutorialStep.textContent =
+          "Signal LOCKED! Press Space or Click to link the nutrient node.";
+      } else if (linkedCount < this.world.nodes.length) {
+        this.ui.tutorialStep.textContent =
+          "Great! Use safe emerald lanes, avoid red shoals, and link the remaining nodes.";
+      }
+    }
   }
 
   syncUI(state) {

@@ -121,6 +121,41 @@ canvas {
   color: #ff6b8a;
 }
 
+.tutorial-banner {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 22px;
+  border-radius: 14px;
+  background: rgba(6, 18, 13, 0.8);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  z-index: 10;
+  text-align: center;
+}
+
+.tutorial-banner[hidden] {
+  display: none;
+}
+
+.tutorial-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent-warm);
+}
+
+.tutorial-step {
+  font-size: 13px;
+  color: var(--text);
+}
+
 .overlay {
   position: fixed;
   inset: 0;
